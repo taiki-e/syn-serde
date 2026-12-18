@@ -194,26 +194,14 @@ mod convert {
                     colon_token: false,
                     ty: None,
                 },
-                ReceiverKind::Typed(_, ty) => {
-                    // Use the mutability carried by the receiver type (e.g. `*mut T`,
-                    // `&mut T`) when there is one, otherwise fall back to the default
-                    // (immutable).
-                    let mutability = match &**ty {
-                        syn::Type::Ptr(ptr) => {
-                            matches!(ptr.mutability, syn::PointerMutability::Mut(..))
-                        }
-                        syn::Type::Reference(reference) => reference.mutability.is_some(),
-                        _ => false,
-                    };
-                    Self {
-                        attrs: node.attrs.map_into(),
-                        reference: false,
-                        lifetime: None,
-                        mutability,
-                        colon_token: true,
-                        ty: Some(ty.map_into()),
-                    }
-                }
+                ReceiverKind::Typed(_, ty) => Self {
+                    attrs: node.attrs.map_into(),
+                    reference: false,
+                    lifetime: None,
+                    mutability: node.mutability.is_some(),
+                    colon_token: true,
+                    ty: Some(ty.map_into()),
+                },
                 _ => unreachable!(),
             }
         }
@@ -237,9 +225,7 @@ mod convert {
             };
             Self {
                 attrs: node.attrs.map_into(),
-                mutability: default_or_none(
-                    !node.reference && !node.colon_token && node.mutability,
-                ),
+                mutability: default_or_none(!node.reference && node.mutability),
                 self_token: default(),
                 kind,
             }
