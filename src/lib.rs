@@ -131,6 +131,7 @@ The data structures of syn-serde 0.3 is compatible with the data structures of
 #![allow(
     clippy::derivable_impls,
     clippy::enum_glob_use,
+    clippy::just_underscores_and_digits,
     clippy::needless_doctest_main,
     clippy::used_underscore_binding,
     clippy::used_underscore_items,
