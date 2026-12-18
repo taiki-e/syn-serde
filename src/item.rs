@@ -66,23 +66,37 @@ ast_struct! {
     }
 }
 
-ast_struct! {
-    /// An adapter for [`struct@syn::Receiver`].
-    pub struct Receiver {
-        #[serde(default, skip_serializing_if = "Vec::is_empty")]
-        pub(crate) attrs: Vec<Attribute>,
-        #[serde(rename = "ref")]
-        #[serde(default, skip_serializing_if = "not")]
-        pub(crate) reference: bool,
-        #[serde(default, skip_serializing_if = "Option::is_none")]
-        pub(crate) lifetime: Option<Lifetime>,
-        #[serde(rename = "mut")]
-        #[serde(default, skip_serializing_if = "not")]
-        pub(crate) mutability: bool,
-        #[serde(default, skip_serializing_if = "not")]
-        pub(crate) colon_token: bool,
-        #[serde(default, skip_serializing_if = "Option::is_none")]
-        pub(crate) ty: Option<Box<Type>>,
+/// An adapter for [`struct@syn::Receiver`].
+#[derive(Serialize)]
+#[serde(transparent)]
+pub struct Receiver(ReceiverRepr);
+
+#[derive(Serialize, Deserialize)]
+#[serde(rename = "Receiver")]
+struct ReceiverRepr {
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    attrs: Vec<Attribute>,
+    #[serde(rename = "ref")]
+    #[serde(default, skip_serializing_if = "not")]
+    reference: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    lifetime: Option<Lifetime>,
+    #[serde(rename = "mut")]
+    #[serde(default, skip_serializing_if = "not")]
+    mutability: bool,
+    #[serde(default, skip_serializing_if = "not")]
+    colon_token: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    ty: Option<Box<Type>>,
+}
+
+impl<'de> Deserialize<'de> for Receiver {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        let repr = ReceiverRepr::deserialize(deserializer)?;
+        if repr.colon_token && repr.ty.is_none() {
+            return Err(serde::de::Error::missing_field("ty"));
+        }
+        Ok(Self(repr))
     }
 }
 
@@ -177,8 +191,8 @@ mod convert {
     impl From<&syn::Receiver> for Receiver {
         fn from(node: &syn::Receiver) -> Self {
             use syn::ReceiverKind;
-            match &node.kind {
-                ReceiverKind::Value => Self {
+            Self(match &node.kind {
+                ReceiverKind::Value => ReceiverRepr {
                     attrs: node.attrs.map_into(),
                     reference: false,
                     lifetime: None,
@@ -186,7 +200,7 @@ mod convert {
                     colon_token: false,
                     ty: None,
                 },
-                ReceiverKind::Reference(_, lt, mut_) => Self {
+                ReceiverKind::Reference(_, lt, mut_) => ReceiverRepr {
                     attrs: node.attrs.map_into(),
                     reference: true,
                     lifetime: lt.map_into(),
@@ -194,7 +208,7 @@ mod convert {
                     colon_token: false,
                     ty: None,
                 },
-                ReceiverKind::Typed(_, ty) => Self {
+                ReceiverKind::Typed(_, ty) => ReceiverRepr {
                     attrs: node.attrs.map_into(),
                     reference: false,
                     lifetime: None,
@@ -203,17 +217,15 @@ mod convert {
                     ty: Some(ty.map_into()),
                 },
                 _ => unreachable!(),
-            }
+            })
         }
     }
     impl From<&Receiver> for syn::Receiver {
         fn from(node: &Receiver) -> Self {
             use syn::ReceiverKind;
-            let kind = if node.colon_token {
-                ReceiverKind::Typed(
-                    default(),
-                    node.ty.as_ref().expect("ty required when colon_token").map_into(),
-                )
+            let node = &node.0;
+            let kind = if let (true, Some(ty)) = (node.colon_token, &node.ty) {
+                ReceiverKind::Typed(default(), ty.map_into())
             } else if node.reference {
                 ReceiverKind::Reference(
                     default(),

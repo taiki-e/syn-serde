@@ -600,3 +600,13 @@ fn test_receiver_mutability() {
         assert_eq!(output, receiver, "{input}");
     }
 }
+
+#[test]
+fn test_receiver_missing_type() {
+    for json in [r#"{"colon_token":true}"#, r#"{"ty":null,"colon_token":true}"#] {
+        assert!(syn_serde::json::from_str::<Receiver>(json).is_err(), "{json}");
+        assert!(serde_json::from_str::<syn_serde::Receiver>(json).is_err(), "{json}");
+    }
+    let json = r#"{"receiver":{"colon_token":true}}"#;
+    assert!(syn_serde::json::from_str::<FnArg>(json).is_err());
+}
