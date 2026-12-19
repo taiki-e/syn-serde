@@ -340,7 +340,7 @@
                                   "delimiter": "paren",
                                   "tokens": [
                                     {
-                                      "lit": "\"Usage: rust2pickle <input_path> [output_path]\""
+                                      "lit": "\"Usage: json2rust <input_path> [output_path]\""
                                     }
                                   ],
                                   "semi_token": true
