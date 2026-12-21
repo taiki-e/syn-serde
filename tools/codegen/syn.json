@@ -1,5 +1,5 @@
 {
-  "version": "2.0.15",
+  "version": "3.0.10",
   "types": [
     {
       "ident": "Abi",
@@ -65,20 +65,6 @@
         },
         "pat": {
           "syn": "Pat"
-        },
-        "guard": {
-          "option": {
-            "tuple": [
-              {
-                "token": "If"
-              },
-              {
-                "box": {
-                  "syn": "Expr"
-                }
-              }
-            ]
-          }
         },
         "fat_arrow_token": {
           "token": "FatArrow"
@@ -182,73 +168,6 @@
         },
         "meta": {
           "syn": "Meta"
-        }
-      }
-    },
-    {
-      "ident": "BareFnArg",
-      "features": {
-        "any": [
-          "derive",
-          "full"
-        ]
-      },
-      "fields": {
-        "attrs": {
-          "vec": {
-            "syn": "Attribute"
-          }
-        },
-        "name": {
-          "option": {
-            "tuple": [
-              {
-                "proc_macro2": "Ident"
-              },
-              {
-                "token": "Colon"
-              }
-            ]
-          }
-        },
-        "ty": {
-          "syn": "Type"
-        }
-      }
-    },
-    {
-      "ident": "BareVariadic",
-      "features": {
-        "any": [
-          "derive",
-          "full"
-        ]
-      },
-      "fields": {
-        "attrs": {
-          "vec": {
-            "syn": "Attribute"
-          }
-        },
-        "name": {
-          "option": {
-            "tuple": [
-              {
-                "proc_macro2": "Ident"
-              },
-              {
-                "token": "Colon"
-              }
-            ]
-          }
-        },
-        "dots": {
-          "token": "DotDotDot"
-        },
-        "comma": {
-          "option": {
-            "token": "Comma"
-          }
         }
       }
     },
@@ -423,6 +342,16 @@
       }
     },
     {
+      "ident": "BlockModifiers",
+      "features": {
+        "any": [
+          "full"
+        ]
+      },
+      "fields": {},
+      "exhaustive": false
+    },
+    {
       "ident": "BoundLifetimes",
       "features": {
         "any": [
@@ -451,6 +380,53 @@
       }
     },
     {
+      "ident": "CapturedParam",
+      "features": {
+        "any": [
+          "full"
+        ]
+      },
+      "variants": {
+        "Lifetime": [
+          {
+            "syn": "Lifetime"
+          }
+        ],
+        "Ident": [
+          {
+            "proc_macro2": "Ident"
+          }
+        ]
+      },
+      "exhaustive": false
+    },
+    {
+      "ident": "ClosureModifiers",
+      "features": {
+        "any": [
+          "full"
+        ]
+      },
+      "fields": {},
+      "exhaustive": false
+    },
+    {
+      "ident": "ConstModifiers",
+      "features": {
+        "any": [
+          "full"
+        ]
+      },
+      "fields": {
+        "defaultness": {
+          "option": {
+            "token": "Default"
+          }
+        }
+      },
+      "exhaustive": false
+    },
+    {
       "ident": "ConstParam",
       "features": {
         "any": [
@@ -476,14 +452,16 @@
         "ty": {
           "syn": "Type"
         },
-        "eq_token": {
-          "option": {
-            "token": "Eq"
-          }
-        },
         "default": {
           "option": {
-            "syn": "Expr"
+            "tuple": [
+              {
+                "token": "Eq"
+              },
+              {
+                "syn": "Expr"
+              }
+            ]
           }
         }
       }
@@ -775,6 +753,11 @@
             "syn": "ExprRange"
           }
         ],
+        "RawAddr": [
+          {
+            "syn": "ExprRawAddr"
+          }
+        ],
         "Reference": [
           {
             "syn": "ExprReference"
@@ -912,6 +895,9 @@
           "option": {
             "token": "Move"
           }
+        },
+        "modifiers": {
+          "syn": "BlockModifiers"
         },
         "block": {
           "syn": "Block"
@@ -1105,14 +1091,12 @@
             "syn": "BoundLifetimes"
           }
         },
+        "modifiers": {
+          "syn": "ClosureModifiers"
+        },
         "constness": {
           "option": {
             "token": "Const"
-          }
-        },
-        "movability": {
-          "option": {
-            "token": "Static"
           }
         },
         "asyncness": {
@@ -1125,7 +1109,7 @@
             "token": "Move"
           }
         },
-        "or1_token": {
+        "inputs_begin": {
           "token": "Or"
         },
         "inputs": {
@@ -1136,7 +1120,7 @@
             "punct": "Comma"
           }
         },
-        "or2_token": {
+        "inputs_end": {
           "token": "Or"
         },
         "output": {
@@ -1164,6 +1148,9 @@
         },
         "const_token": {
           "token": "Const"
+        },
+        "modifiers": {
+          "syn": "BlockModifiers"
         },
         "block": {
           "syn": "Block"
@@ -1500,6 +1487,7 @@
       "ident": "ExprMethodCall",
       "features": {
         "any": [
+          "derive",
           "full"
         ]
       },
@@ -1619,9 +1607,39 @@
       }
     },
     {
+      "ident": "ExprRawAddr",
+      "features": {
+        "any": [
+          "full"
+        ]
+      },
+      "fields": {
+        "attrs": {
+          "vec": {
+            "syn": "Attribute"
+          }
+        },
+        "and_token": {
+          "token": "And"
+        },
+        "raw": {
+          "token": "Raw"
+        },
+        "mutability": {
+          "syn": "PointerMutability"
+        },
+        "expr": {
+          "box": {
+            "syn": "Expr"
+          }
+        }
+      }
+    },
+    {
       "ident": "ExprReference",
       "features": {
         "any": [
+          "derive",
           "full"
         ]
       },
@@ -1706,6 +1724,7 @@
       "ident": "ExprStruct",
       "features": {
         "any": [
+          "derive",
           "full"
         ]
       },
@@ -1787,6 +1806,9 @@
         "try_token": {
           "token": "Try"
         },
+        "modifiers": {
+          "syn": "BlockModifiers"
+        },
         "block": {
           "syn": "Block"
         }
@@ -1796,6 +1818,7 @@
       "ident": "ExprTuple",
       "features": {
         "any": [
+          "derive",
           "full"
         ]
       },
@@ -1936,8 +1959,8 @@
         "vis": {
           "syn": "Visibility"
         },
-        "mutability": {
-          "syn": "FieldMutability"
+        "modifiers": {
+          "syn": "FieldModifiers"
         },
         "ident": {
           "option": {
@@ -1951,20 +1974,30 @@
         },
         "ty": {
           "syn": "Type"
+        },
+        "default": {
+          "option": {
+            "tuple": [
+              {
+                "token": "Eq"
+              },
+              {
+                "syn": "Expr"
+              }
+            ]
+          }
         }
       }
     },
     {
-      "ident": "FieldMutability",
+      "ident": "FieldModifiers",
       "features": {
         "any": [
           "derive",
           "full"
         ]
       },
-      "variants": {
-        "None": []
-      },
+      "fields": {},
       "exhaustive": false
     },
     {
@@ -1999,6 +2032,7 @@
       "ident": "FieldValue",
       "features": {
         "any": [
+          "derive",
           "full"
         ]
       },
@@ -2100,6 +2134,11 @@
             "std": "String"
           }
         },
+        "frontmatter": {
+          "option": {
+            "syn": "Frontmatter"
+          }
+        },
         "attrs": {
           "vec": {
             "syn": "Attribute"
@@ -2130,6 +2169,58 @@
             "syn": "PatType"
           }
         ]
+      }
+    },
+    {
+      "ident": "FnModifiers",
+      "features": {
+        "any": [
+          "full"
+        ]
+      },
+      "fields": {
+        "defaultness": {
+          "option": {
+            "token": "Default"
+          }
+        }
+      },
+      "exhaustive": false
+    },
+    {
+      "ident": "FnPtrVariadic",
+      "features": {
+        "any": [
+          "derive",
+          "full"
+        ]
+      },
+      "fields": {
+        "attrs": {
+          "vec": {
+            "syn": "Attribute"
+          }
+        },
+        "name": {
+          "option": {
+            "tuple": [
+              {
+                "proc_macro2": "Ident"
+              },
+              {
+                "token": "Colon"
+              }
+            ]
+          }
+        },
+        "dots": {
+          "token": "DotDotDot"
+        },
+        "comma": {
+          "option": {
+            "token": "Comma"
+          }
+        }
       }
     },
     {
@@ -2184,6 +2275,9 @@
         "vis": {
           "syn": "Visibility"
         },
+        "modifiers": {
+          "syn": "FnModifiers"
+        },
         "sig": {
           "syn": "Signature"
         },
@@ -2231,6 +2325,9 @@
         "vis": {
           "syn": "Visibility"
         },
+        "safety": {
+          "syn": "Safety"
+        },
         "static_token": {
           "token": "Static"
         },
@@ -2269,6 +2366,9 @@
         "vis": {
           "syn": "Visibility"
         },
+        "modifiers": {
+          "syn": "TypeModifiers"
+        },
         "type_token": {
           "token": "Type"
         },
@@ -2282,6 +2382,16 @@
           "token": "Semi"
         }
       }
+    },
+    {
+      "ident": "Frontmatter",
+      "features": {
+        "any": [
+          "full"
+        ]
+      },
+      "fields": {},
+      "exhaustive": false
     },
     {
       "ident": "GenericArgument",
@@ -2437,10 +2547,8 @@
         "vis": {
           "syn": "Visibility"
         },
-        "defaultness": {
-          "option": {
-            "token": "Default"
-          }
+        "modifiers": {
+          "syn": "ConstModifiers"
         },
         "const_token": {
           "token": "Const"
@@ -2484,10 +2592,8 @@
         "vis": {
           "syn": "Visibility"
         },
-        "defaultness": {
-          "option": {
-            "token": "Default"
-          }
+        "modifiers": {
+          "syn": "FnModifiers"
         },
         "sig": {
           "syn": "Signature"
@@ -2536,10 +2642,8 @@
         "vis": {
           "syn": "Visibility"
         },
-        "defaultness": {
-          "option": {
-            "token": "Default"
-          }
+        "modifiers": {
+          "syn": "TypeModifiers"
         },
         "type_token": {
           "token": "Type"
@@ -2562,13 +2666,24 @@
       }
     },
     {
-      "ident": "ImplRestriction",
+      "ident": "ImplModifiers",
       "features": {
         "any": [
           "full"
         ]
       },
-      "variants": {},
+      "fields": {
+        "defaultness": {
+          "option": {
+            "token": "Default"
+          }
+        },
+        "polarity": {
+          "option": {
+            "token": "Not"
+          }
+        }
+      },
       "exhaustive": false
     },
     {
@@ -2694,6 +2809,9 @@
         },
         "vis": {
           "syn": "Visibility"
+        },
+        "modifiers": {
+          "syn": "ConstModifiers"
         },
         "const_token": {
           "token": "Const"
@@ -2821,6 +2939,9 @@
         "vis": {
           "syn": "Visibility"
         },
+        "modifiers": {
+          "syn": "FnModifiers"
+        },
         "sig": {
           "syn": "Signature"
         },
@@ -2875,10 +2996,8 @@
             "syn": "Attribute"
           }
         },
-        "defaultness": {
-          "option": {
-            "token": "Default"
-          }
+        "modifiers": {
+          "syn": "ImplModifiers"
         },
         "unsafety": {
           "option": {
@@ -2894,11 +3013,6 @@
         "trait_": {
           "option": {
             "tuple": [
-              {
-                "option": {
-                  "token": "Not"
-                }
-              },
               {
                 "syn": "Path"
               },
@@ -3096,19 +3210,12 @@
         "vis": {
           "syn": "Visibility"
         },
+        "modifiers": {
+          "syn": "TraitModifiers"
+        },
         "unsafety": {
           "option": {
             "token": "Unsafe"
-          }
-        },
-        "auto_token": {
-          "option": {
-            "token": "Auto"
-          }
-        },
-        "restriction": {
-          "option": {
-            "syn": "ImplRestriction"
           }
         },
         "trait_token": {
@@ -3200,6 +3307,9 @@
         "vis": {
           "syn": "Visibility"
         },
+        "modifiers": {
+          "syn": "TypeModifiers"
+        },
         "type_token": {
           "token": "Type"
         },
@@ -3219,6 +3329,9 @@
         },
         "semi_token": {
           "token": "Semi"
+        },
+        "where_clause_placement": {
+          "syn": "WhereClausePlacement"
         }
       }
     },
@@ -3362,6 +3475,11 @@
             "syn": "LitByteStr"
           }
         ],
+        "CStr": [
+          {
+            "syn": "LitCStr"
+          }
+        ],
         "Byte": [
           {
             "syn": "LitByte"
@@ -3422,6 +3540,12 @@
       }
     },
     {
+      "ident": "LitCStr",
+      "features": {
+        "any": []
+      }
+    },
+    {
       "ident": "LitChar",
       "features": {
         "any": []
@@ -3460,6 +3584,9 @@
         },
         "let_token": {
           "token": "Let"
+        },
+        "modifiers": {
+          "syn": "LocalModifiers"
         },
         "pat": {
           "syn": "Pat"
@@ -3505,6 +3632,16 @@
           }
         }
       }
+    },
+    {
+      "ident": "LocalModifiers",
+      "features": {
+        "any": [
+          "full"
+        ]
+      },
+      "fields": {},
+      "exhaustive": false
     },
     {
       "ident": "Macro",
@@ -3643,6 +3780,37 @@
       }
     },
     {
+      "ident": "NamedArg",
+      "features": {
+        "any": [
+          "derive",
+          "full"
+        ]
+      },
+      "fields": {
+        "attrs": {
+          "vec": {
+            "syn": "Attribute"
+          }
+        },
+        "name": {
+          "option": {
+            "tuple": [
+              {
+                "proc_macro2": "Ident"
+              },
+              {
+                "token": "Colon"
+              }
+            ]
+          }
+        },
+        "ty": {
+          "syn": "Type"
+        }
+      }
+    },
+    {
       "ident": "ParenthesizedGenericArguments",
       "features": {
         "any": [
@@ -3657,7 +3825,7 @@
         "inputs": {
           "punctuated": {
             "element": {
-              "syn": "Type"
+              "syn": "NamedArg"
             },
             "punct": "Comma"
           }
@@ -3678,6 +3846,11 @@
         "Const": [
           {
             "syn": "ExprConst"
+          }
+        ],
+        "Guard": [
+          {
+            "syn": "PatGuard"
           }
         ],
         "Ident": [
@@ -3762,6 +3935,34 @@
         ]
       },
       "exhaustive": false
+    },
+    {
+      "ident": "PatGuard",
+      "features": {
+        "any": [
+          "full"
+        ]
+      },
+      "fields": {
+        "attrs": {
+          "vec": {
+            "syn": "Attribute"
+          }
+        },
+        "pat": {
+          "box": {
+            "syn": "Pat"
+          }
+        },
+        "if_token": {
+          "token": "If"
+        },
+        "guard": {
+          "box": {
+            "syn": "Expr"
+          }
+        }
+      }
     },
     {
       "ident": "PatIdent",
@@ -4137,6 +4338,54 @@
       }
     },
     {
+      "ident": "PointerMutability",
+      "features": {
+        "any": [
+          "derive",
+          "full"
+        ]
+      },
+      "variants": {
+        "Const": [
+          {
+            "token": "Const"
+          }
+        ],
+        "Mut": [
+          {
+            "token": "Mut"
+          }
+        ]
+      }
+    },
+    {
+      "ident": "PreciseCapture",
+      "features": {
+        "any": [
+          "full"
+        ]
+      },
+      "fields": {
+        "use_token": {
+          "token": "Use"
+        },
+        "lt_token": {
+          "token": "Lt"
+        },
+        "params": {
+          "punctuated": {
+            "element": {
+              "syn": "CapturedParam"
+            },
+            "punct": "Comma"
+          }
+        },
+        "gt_token": {
+          "token": "Gt"
+        }
+      }
+    },
+    {
       "ident": "PredicateLifetime",
       "features": {
         "any": [
@@ -4145,6 +4394,11 @@
         ]
       },
       "fields": {
+        "attrs": {
+          "vec": {
+            "syn": "Attribute"
+          }
+        },
         "lifetime": {
           "syn": "Lifetime"
         },
@@ -4170,6 +4424,11 @@
         ]
       },
       "fields": {
+        "attrs": {
+          "vec": {
+            "syn": "Attribute"
+          }
+        },
         "lifetimes": {
           "option": {
             "syn": "BoundLifetimes"
@@ -4254,20 +4513,6 @@
             "syn": "Attribute"
           }
         },
-        "reference": {
-          "option": {
-            "tuple": [
-              {
-                "token": "And"
-              },
-              {
-                "option": {
-                  "syn": "Lifetime"
-                }
-              }
-            ]
-          }
-        },
         "mutability": {
           "option": {
             "token": "Mut"
@@ -4276,17 +4521,47 @@
         "self_token": {
           "token": "SelfValue"
         },
-        "colon_token": {
-          "option": {
-            "token": "Colon"
-          }
-        },
-        "ty": {
-          "box": {
-            "syn": "Type"
-          }
+        "kind": {
+          "syn": "ReceiverKind"
         }
       }
+    },
+    {
+      "ident": "ReceiverKind",
+      "features": {
+        "any": [
+          "full"
+        ]
+      },
+      "variants": {
+        "Value": [],
+        "Reference": [
+          {
+            "token": "And"
+          },
+          {
+            "option": {
+              "syn": "Lifetime"
+            }
+          },
+          {
+            "option": {
+              "token": "Mut"
+            }
+          }
+        ],
+        "Typed": [
+          {
+            "token": "Colon"
+          },
+          {
+            "box": {
+              "syn": "Type"
+            }
+          }
+        ]
+      },
+      "exhaustive": false
     },
     {
       "ident": "ReturnType",
@@ -4311,6 +4586,27 @@
       }
     },
     {
+      "ident": "Safety",
+      "features": {
+        "any": [
+          "full"
+        ]
+      },
+      "variants": {
+        "Safe": [
+          {
+            "token": "Safe"
+          }
+        ],
+        "Unsafe": [
+          {
+            "token": "Unsafe"
+          }
+        ],
+        "Default": []
+      }
+    },
+    {
       "ident": "Signature",
       "features": {
         "any": [
@@ -4328,10 +4624,8 @@
             "token": "Async"
           }
         },
-        "unsafety": {
-          "option": {
-            "token": "Unsafe"
-          }
+        "safety": {
+          "syn": "Safety"
         },
         "abi": {
           "option": {
@@ -4457,12 +4751,17 @@
             "group": "Paren"
           }
         },
-        "modifier": {
-          "syn": "TraitBoundModifier"
-        },
         "lifetimes": {
           "option": {
             "syn": "BoundLifetimes"
+          }
+        },
+        "modifiers": {
+          "syn": "TraitBoundModifiers"
+        },
+        "maybe": {
+          "option": {
+            "token": "Question"
           }
         },
         "path": {
@@ -4471,21 +4770,15 @@
       }
     },
     {
-      "ident": "TraitBoundModifier",
+      "ident": "TraitBoundModifiers",
       "features": {
         "any": [
           "derive",
           "full"
         ]
       },
-      "variants": {
-        "None": [],
-        "Maybe": [
-          {
-            "token": "Question"
-          }
-        ]
-      }
+      "fields": {},
+      "exhaustive": false
     },
     {
       "ident": "TraitItem",
@@ -4536,6 +4829,9 @@
             "syn": "Attribute"
           }
         },
+        "modifiers": {
+          "syn": "ConstModifiers"
+        },
         "const_token": {
           "token": "Const"
         },
@@ -4580,6 +4876,9 @@
           "vec": {
             "syn": "Attribute"
           }
+        },
+        "modifiers": {
+          "syn": "FnModifiers"
         },
         "sig": {
           "syn": "Signature"
@@ -4632,6 +4931,9 @@
             "syn": "Attribute"
           }
         },
+        "modifiers": {
+          "syn": "TypeModifiers"
+        },
         "type_token": {
           "token": "Type"
         },
@@ -4672,6 +4974,22 @@
       }
     },
     {
+      "ident": "TraitModifiers",
+      "features": {
+        "any": [
+          "full"
+        ]
+      },
+      "fields": {
+        "auto_token": {
+          "option": {
+            "token": "Auto"
+          }
+        }
+      },
+      "exhaustive": false
+    },
+    {
       "ident": "Type",
       "features": {
         "any": [
@@ -4685,9 +5003,9 @@
             "syn": "TypeArray"
           }
         ],
-        "BareFn": [
+        "FnPtr": [
           {
-            "syn": "TypeBareFn"
+            "syn": "TypeFnPtr"
           }
         ],
         "Group": [
@@ -4767,6 +5085,11 @@
         ]
       },
       "fields": {
+        "attrs": {
+          "vec": {
+            "syn": "Attribute"
+          }
+        },
         "bracket_token": {
           "group": "Bracket"
         },
@@ -4784,7 +5107,7 @@
       }
     },
     {
-      "ident": "TypeBareFn",
+      "ident": "TypeFnPtr",
       "features": {
         "any": [
           "derive",
@@ -4792,6 +5115,11 @@
         ]
       },
       "fields": {
+        "attrs": {
+          "vec": {
+            "syn": "Attribute"
+          }
+        },
         "lifetimes": {
           "option": {
             "syn": "BoundLifetimes"
@@ -4816,14 +5144,14 @@
         "inputs": {
           "punctuated": {
             "element": {
-              "syn": "BareFnArg"
+              "syn": "NamedArg"
             },
             "punct": "Comma"
           }
         },
         "variadic": {
           "option": {
-            "syn": "BareVariadic"
+            "syn": "FnPtrVariadic"
           }
         },
         "output": {
@@ -4840,6 +5168,11 @@
         ]
       },
       "fields": {
+        "attrs": {
+          "vec": {
+            "syn": "Attribute"
+          }
+        },
         "group_token": {
           "group": "Group"
         },
@@ -4859,6 +5192,11 @@
         ]
       },
       "fields": {
+        "attrs": {
+          "vec": {
+            "syn": "Attribute"
+          }
+        },
         "impl_token": {
           "token": "Impl"
         },
@@ -4881,6 +5219,11 @@
         ]
       },
       "fields": {
+        "attrs": {
+          "vec": {
+            "syn": "Attribute"
+          }
+        },
         "underscore_token": {
           "token": "Underscore"
         }
@@ -4895,10 +5238,31 @@
         ]
       },
       "fields": {
+        "attrs": {
+          "vec": {
+            "syn": "Attribute"
+          }
+        },
         "mac": {
           "syn": "Macro"
         }
       }
+    },
+    {
+      "ident": "TypeModifiers",
+      "features": {
+        "any": [
+          "full"
+        ]
+      },
+      "fields": {
+        "defaultness": {
+          "option": {
+            "token": "Default"
+          }
+        }
+      },
+      "exhaustive": false
     },
     {
       "ident": "TypeNever",
@@ -4909,6 +5273,11 @@
         ]
       },
       "fields": {
+        "attrs": {
+          "vec": {
+            "syn": "Attribute"
+          }
+        },
         "bang_token": {
           "token": "Not"
         }
@@ -4944,14 +5313,16 @@
             "punct": "Plus"
           }
         },
-        "eq_token": {
-          "option": {
-            "token": "Eq"
-          }
-        },
         "default": {
           "option": {
-            "syn": "Type"
+            "tuple": [
+              {
+                "token": "Eq"
+              },
+              {
+                "syn": "Type"
+              }
+            ]
           }
         }
       }
@@ -4975,6 +5346,11 @@
             "syn": "Lifetime"
           }
         ],
+        "PreciseCapture": [
+          {
+            "syn": "PreciseCapture"
+          }
+        ],
         "Verbatim": [
           {
             "proc_macro2": "TokenStream"
@@ -4992,6 +5368,11 @@
         ]
       },
       "fields": {
+        "attrs": {
+          "vec": {
+            "syn": "Attribute"
+          }
+        },
         "paren_token": {
           "group": "Paren"
         },
@@ -5011,6 +5392,11 @@
         ]
       },
       "fields": {
+        "attrs": {
+          "vec": {
+            "syn": "Attribute"
+          }
+        },
         "qself": {
           "option": {
             "syn": "QSelf"
@@ -5030,18 +5416,16 @@
         ]
       },
       "fields": {
+        "attrs": {
+          "vec": {
+            "syn": "Attribute"
+          }
+        },
         "star_token": {
           "token": "Star"
         },
-        "const_token": {
-          "option": {
-            "token": "Const"
-          }
-        },
         "mutability": {
-          "option": {
-            "token": "Mut"
-          }
+          "syn": "PointerMutability"
         },
         "elem": {
           "box": {
@@ -5059,6 +5443,11 @@
         ]
       },
       "fields": {
+        "attrs": {
+          "vec": {
+            "syn": "Attribute"
+          }
+        },
         "and_token": {
           "token": "And"
         },
@@ -5088,6 +5477,11 @@
         ]
       },
       "fields": {
+        "attrs": {
+          "vec": {
+            "syn": "Attribute"
+          }
+        },
         "bracket_token": {
           "group": "Bracket"
         },
@@ -5107,6 +5501,11 @@
         ]
       },
       "fields": {
+        "attrs": {
+          "vec": {
+            "syn": "Attribute"
+          }
+        },
         "dyn_token": {
           "option": {
             "token": "Dyn"
@@ -5131,6 +5530,11 @@
         ]
       },
       "fields": {
+        "attrs": {
+          "vec": {
+            "syn": "Attribute"
+          }
+        },
         "paren_token": {
           "group": "Paren"
         },
@@ -5436,6 +5840,18 @@
       }
     },
     {
+      "ident": "WhereClausePlacement",
+      "features": {
+        "any": [
+          "full"
+        ]
+      },
+      "variants": {
+        "Early": [],
+        "Late": []
+      }
+    },
+    {
       "ident": "WherePredicate",
       "features": {
         "any": [
@@ -5528,8 +5944,10 @@
     "Pub": "pub",
     "Question": "?",
     "RArrow": "->",
+    "Raw": "raw",
     "Ref": "ref",
     "Return": "return",
+    "Safe": "safe",
     "SelfType": "Self",
     "SelfValue": "self",
     "Semi": ";",

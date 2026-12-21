@@ -9,9 +9,9 @@ pub use crate::{
         ExprArray, ExprAssign, ExprAsync, ExprAwait, ExprBinary, ExprBlock, ExprBreak, ExprCall,
         ExprCast, ExprClosure, ExprConst, ExprContinue, ExprField, ExprForLoop, ExprGroup, ExprIf,
         ExprIndex, ExprInfer, ExprLet, ExprLit, ExprLoop, ExprMacro, ExprMatch, ExprMethodCall,
-        ExprParen, ExprPath, ExprRange, ExprReference, ExprRepeat, ExprReturn, ExprStruct, ExprTry,
-        ExprTryBlock, ExprTuple, ExprUnary, ExprUnsafe, ExprWhile, ExprYield, FieldValue, Index,
-        Label,
+        ExprParen, ExprPath, ExprRange, ExprRawAddr, ExprReference, ExprRepeat, ExprReturn,
+        ExprStruct, ExprTry, ExprTryBlock, ExprTuple, ExprUnary, ExprUnsafe, ExprWhile, ExprYield,
+        FieldValue, Index, Label,
     },
 };
 
@@ -69,6 +69,7 @@ pub(crate) fn requires_terminator(expr: &Expr) -> bool {
         | Expr::Try(_)
         | Expr::Tuple(_)
         | Expr::Unary(_)
+        | Expr::RawAddr(_)
         | Expr::Yield(_)
         | Expr::Verbatim(_) => true
     }
@@ -90,12 +91,12 @@ mod convert {
                     assert!(other.comma.is_some(), "expected `,`");
                 }
 
-                Arm {
-                    attrs: other.attrs.map_into(),
-                    pat: other.pat.ref_into(),
-                    guard: other.guard.ref_map(|(_, x)| x.map_into()),
-                    body,
-                }
+                let (pat, guard) = match &other.pat {
+                    syn::Pat::Guard(g) => ((*g.pat).ref_into(), Some(g.guard.map_into())),
+                    pat => (pat.ref_into(), None),
+                };
+
+                Arm { attrs: other.attrs.map_into(), pat, guard, body }
             })
             .collect()
     }
@@ -129,20 +130,28 @@ mod convert {
                 assert!(other.comma.is_some(), "expected `,`");
             }
 
-            Self {
-                attrs: other.attrs.map_into(),
-                pat: other.pat.ref_into(),
-                guard: other.guard.ref_map(|(_, x)| x.map_into()),
-                body,
-            }
+            let (pat, guard) = match &other.pat {
+                syn::Pat::Guard(g) => ((*g.pat).ref_into(), Some(g.guard.map_into())),
+                pat => (pat.ref_into(), None),
+            };
+
+            Self { attrs: other.attrs.map_into(), pat, guard, body }
         }
     }
     impl From<&Arm> for syn::Arm {
         fn from(other: &Arm) -> Self {
             Self {
                 attrs: other.attrs.map_into(),
-                pat: other.pat.ref_into(),
-                guard: other.guard.ref_map(|x| (default(), x.map_into())),
+                pat: if let Some(guard) = &other.guard {
+                    syn::Pat::Guard(syn::PatGuard {
+                        attrs: default(),
+                        pat: Box::new(other.pat.ref_into()),
+                        if_token: default(),
+                        guard: guard.map_into(),
+                    })
+                } else {
+                    other.pat.ref_into()
+                },
                 fat_arrow_token: default(),
                 body: other.body.map_into(),
                 comma: default_or_none(requires_terminator(&other.body)),

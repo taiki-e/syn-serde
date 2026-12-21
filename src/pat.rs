@@ -6,8 +6,8 @@ use super::*;
 pub use crate::{
     ast_enum::Pat,
     ast_struct::{
-        FieldPat, PatIdent, PatParen, PatReference, PatRest, PatSlice, PatStruct, PatTuple,
-        PatTupleStruct, PatType, PatWild,
+        FieldPat, PatGuard, PatIdent, PatParen, PatReference, PatRest, PatSlice, PatStruct,
+        PatTuple, PatTupleStruct, PatType, PatWild,
     },
 };
 

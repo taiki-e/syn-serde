@@ -133,6 +133,27 @@ impl Literal {
         escaped.push('"');
         Self::_new(escaped)
     }
+
+    #[allow(clippy::match_overlapping_arm)]
+    pub(crate) fn c_string(bytes: &[u8]) -> Self {
+        let mut escaped = "c\"".to_owned();
+        for b in bytes {
+            match *b {
+                // b'\0' can not in C-string
+                b'\t' => escaped.push_str(r"\t"),
+                b'\n' => escaped.push_str(r"\n"),
+                b'\r' => escaped.push_str(r"\r"),
+                b'"' => escaped.push_str("\\\""),
+                b'\\' => escaped.push_str("\\\\"),
+                b'\x20'..=b'\x7E' => escaped.push(*b as char),
+                _ => {
+                    let _ = write!(escaped, "\\x{b:02X}");
+                }
+            }
+        }
+        escaped.push('"');
+        Self::_new(escaped)
+    }
 }
 
 // TODO(semver): when release the next breaking release, remove this.

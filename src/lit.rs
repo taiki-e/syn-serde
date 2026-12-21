@@ -3,6 +3,7 @@
 use alloc::{
     borrow::ToOwned as _,
     boxed::Box,
+    ffi::CString,
     string::{String, ToString as _},
     vec,
     vec::Vec,
@@ -23,6 +24,14 @@ ast_struct! {
     /// An adapter for [`struct@syn::LitByteStr`].
     #[serde(transparent)]
     pub struct LitByteStr {
+        token: Literal,
+    }
+}
+
+ast_struct! {
+    /// An adapter for [`struct@syn::LitCStr`].
+    #[serde(transparent)]
+    pub struct LitCStr {
         token: Literal,
     }
 }
@@ -56,14 +65,6 @@ ast_struct! {
     #[serde(transparent)]
     pub struct LitFloat {
         token: Literal,
-    }
-}
-
-ast_enum! {
-    /// An adapter for [`enum@syn::StrStyle`].
-    pub enum StrStyle {
-        Cooked,
-        Raw(usize),
     }
 }
 
@@ -248,6 +249,79 @@ mod value {
         String::from(parse_lit_str_raw(&s[1..]).0).into_bytes()
     }
 
+    pub(crate) fn parse_lit_c_str(s: &str) -> Vec<u8> {
+        assert_eq!(byte(s, 0), b'c');
+        match byte(s, 1) {
+            b'"' => parse_lit_c_str_cooked(s),
+            b'r' => parse_lit_c_str_raw(s),
+            _ => unreachable!(),
+        }
+    }
+
+    fn parse_lit_c_str_cooked(mut s: &str) -> Vec<u8> {
+        assert_eq!(byte(s, 0), b'c');
+        assert_eq!(byte(s, 1), b'"');
+        s = &s[2..];
+
+        let mut out = vec![];
+        'outer: loop {
+            match byte(s, 0) {
+                b'"' => break,
+                b'\\' => {
+                    let b = byte(s, 1);
+                    s = &s[2..];
+                    match b {
+                        b'x' => {
+                            let (byte, rest) = backslash_x(s);
+                            s = rest;
+                            assert_ne!(byte, 0, "\\x00 is not allowed in C-string literal");
+                            out.push(byte);
+                        }
+                        b'u' => {
+                            let (chr, rest) = backslash_u(s);
+                            s = rest;
+                            assert_ne!(chr, '\0', "\\u{{0}} is not allowed in C-string literal");
+                            out.extend_from_slice(chr.encode_utf8(&mut [0; 4]).as_bytes());
+                        }
+                        b'n' => out.push(b'\n'),
+                        b'r' => out.push(b'\r'),
+                        b't' => out.push(b'\t'),
+                        b'\\' => out.push(b'\\'),
+                        b'\'' => out.push(b'\''),
+                        b'"' => out.push(b'"'),
+                        b'\r' | b'\n' => loop {
+                            let ch = next_chr(s);
+                            if ch.is_whitespace() {
+                                s = &s[ch.len_utf8()..];
+                            } else {
+                                continue 'outer;
+                            }
+                        },
+                        b => panic!("unexpected byte {b:?} after \\ character in C-string literal"),
+                    }
+                }
+                b'\r' => {
+                    assert_eq!(byte(s, 1), b'\n', "Bare CR not allowed in string");
+                    s = &s[2..];
+                    out.push(b'\n');
+                }
+                _ => {
+                    let ch = next_chr(s);
+                    s = &s[ch.len_utf8()..];
+                    out.extend_from_slice(ch.encode_utf8(&mut [0; 4]).as_bytes());
+                }
+            }
+        }
+
+        assert!(s.starts_with('"'));
+        out
+    }
+
+    fn parse_lit_c_str_raw(s: &str) -> Vec<u8> {
+        assert_eq!(byte(s, 0), b'c');
+        String::from(parse_lit_str_raw(&s[1..]).0).into_bytes()
+    }
+
     pub(crate) fn parse_lit_byte(s: &str) -> u8 {
         assert_eq!(byte(s, 0), b'b');
         assert_eq!(byte(s, 1), b'\'');
@@ -416,6 +490,20 @@ mod convert {
     impl From<&LitByteStr> for syn::LitByteStr {
         fn from(other: &LitByteStr) -> Self {
             let value = value::parse_lit_byte_str(&other.token.text);
+            Self::new(&value, Span::call_site())
+        }
+    }
+
+    // LitCStr
+    impl From<&syn::LitCStr> for LitCStr {
+        fn from(other: &syn::LitCStr) -> Self {
+            Self { token: Literal::c_string(other.value().as_bytes()) }
+        }
+    }
+    impl From<&LitCStr> for syn::LitCStr {
+        fn from(other: &LitCStr) -> Self {
+            let value = value::parse_lit_c_str(&other.token.text);
+            let value = CString::new(value).expect("nul byte in C-string literal");
             Self::new(&value, Span::call_site())
         }
     }

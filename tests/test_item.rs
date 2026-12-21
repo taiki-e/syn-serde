@@ -579,3 +579,34 @@ fn test_static_mut() {
     let json = Item::from(&json);
     assert_eq!(json, actual);
 }
+
+#[test]
+fn test_receiver_mutability() {
+    for input in [
+        "self",
+        "mut self",
+        "&self",
+        "&'a mut self",
+        "self: Box<Self>",
+        "mut self: Box<Self>",
+        "self: &mut Self",
+        "mut self: &mut Self",
+        "mut self: &Self",
+        "mut self: Pin<&mut Self>",
+    ] {
+        let receiver: Receiver = syn::parse_str(input).unwrap();
+        let json = syn_serde::json::to_string(&receiver);
+        let output: Receiver = syn_serde::json::from_str(&json).unwrap();
+        assert_eq!(output, receiver, "{input}");
+    }
+}
+
+#[test]
+fn test_receiver_missing_type() {
+    for json in [r#"{"colon_token":true}"#, r#"{"ty":null,"colon_token":true}"#] {
+        assert!(syn_serde::json::from_str::<Receiver>(json).is_err(), "{json}");
+        assert!(serde_json::from_str::<syn_serde::Receiver>(json).is_err(), "{json}");
+    }
+    let json = r#"{"receiver":{"colon_token":true}}"#;
+    assert!(syn_serde::json::from_str::<FnArg>(json).is_err());
+}
